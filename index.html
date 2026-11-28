@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TripleWinWin 報稅費用試算</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: calm, precise money tool for a CPA's clients — plain Traditional Chinese, no hype.
+IDEA: a printed fee schedule / quote slip — the receipt tallies as you tick items.
+PICTURE: the live quote slip, large, beside the inputs; the total is the hero number.
+COLOUR and TYPE: deep green ground for the head, white body, lime-white slip, coral for "另議/不含". Inter Tight numbers + Noto Sans TC.
+LAYOUT: modest title band, then two columns: options left, sticky quote right; stacks under 900px.
+*/
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#04140f);--ink:light-dark(#0d1f1a,#e8f1ec);--mute:light-dark(#5a6b65,#9bb0a8);
+--line:light-dark(#dfe7e3,#1d3a31);--card:light-dark(#f6f9f7,#0a221b);
+--green:#00463c;--lime:light-dark(#e6f5c8,#16362a);--limeInk:light-dark(#00463c,#e6f5c8);--coral:#ff6f59}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+.num{font-family:"Inter Tight","Noto Sans TC",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+header{background:var(--green);color:#fff;padding:clamp(24px,4vw,48px) max(5vw,16px) clamp(20px,3vw,32px)}
+header h1{margin:0 0 6px;font-size:clamp(28px,4.4vw,44px);line-height:1.1;text-wrap:balance}
+header p{margin:0;color:#e6f5c8;max-width:62ch}
+.wrap{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);padding:clamp(20px,3vw,40px) max(5vw,16px)}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}.slip{position:static!important}}
+section.grp{border-top:1px solid var(--line);padding:18px 0 8px}
+section.grp:first-child{border-top:0;padding-top:0}
+h2{font-size:20px;margin:0 0 10px}
+.hint{color:var(--mute);font-size:14px;margin:-4px 0 10px}
+.opts{display:grid;gap:8px}
+label.opt{display:flex;gap:12px;align-items:center;padding:10px 14px;min-height:52px;border:1px solid var(--line);border-radius:10px;background:var(--card);cursor:pointer}
+label.opt:has(input:checked){border-color:var(--green);box-shadow:inset 0 0 0 1px var(--green)}
+:root[data-theme=dark] label.opt:has(input:checked){border-color:#7fc8a9;box-shadow:inset 0 0 0 1px #7fc8a9}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) label.opt:has(input:checked){border-color:#7fc8a9;box-shadow:inset 0 0 0 1px #7fc8a9}}
+label.opt.off{opacity:.5;cursor:not-allowed}
+.opt input[type=radio],.opt input[type=checkbox]{width:20px;height:20px;accent-color:var(--green);flex:none}
+.opt .t{flex:1}.opt .t b{font-weight:500}.opt .t small{display:block;color:var(--mute);font-size:13px;line-height:1.4}
+.opt .p{color:var(--mute);font-size:14px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 14px;min-height:56px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+.row.on{border-color:var(--green)}
+.row .t small{display:block;color:var(--mute);font-size:13px;line-height:1.4}
+.step{display:flex;align-items:center;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+.step button{width:44px;height:44px;border:0;background:none;color:var(--ink);font-size:20px;cursor:pointer;border-radius:8px}
+.step button:hover{background:var(--card)}
+.step input{width:44px;height:44px;border:0;background:none;color:var(--ink);text-align:center;font:600 16px "Inter Tight",sans-serif}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.slip{position:sticky;top:16px;align-self:start;background:var(--lime);color:var(--ink);border-radius:14px;padding:22px 22px 18px;border-top:6px solid var(--green)}
+.slip .lbl{color:var(--limeInk);font-weight:500;font-size:15px}
+.total{font:700 clamp(44px,6vw,64px)/1.05 "Inter Tight",sans-serif;color:var(--limeInk);margin:4px 0 2px;white-space:nowrap}
+.total small{font-size:.4em;font-weight:600;margin-left:6px}
+.sub{color:var(--mute);font-size:14px;margin-bottom:14px}
+.lines{list-style:none;margin:0;padding:0;border-top:1px dashed color-mix(in srgb,var(--limeInk) 35%,transparent)}
+.lines li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:8px 0;border-bottom:1px dashed color-mix(in srgb,var(--limeInk) 25%,transparent);font-size:15px}
+.lines li .q{color:var(--mute);font-size:13px;display:block}
+.lines li.cr .num{color:var(--green)}
+:root[data-theme=dark] .lines li.cr .num{color:#9be0bf}
+.lines li.tbd .num{color:var(--coral)}
+.empty{color:var(--mute);padding:16px 0;font-size:15px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--green);background:var(--green);color:#fff;font:500 15px inherit;font-family:inherit;text-decoration:none;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--limeInk);border-color:color-mix(in srgb,var(--limeInk) 40%,transparent)}
+.note{font-size:13px;color:var(--mute);margin-top:14px;line-height:1.5}
+.note b{color:var(--coral);font-weight:500}
+.fine{max-width:1240px;margin:0 auto;padding:0 max(5vw,16px) 40px;font-size:14px;color:var(--mute)}
+.fine ul{padding-left:1.2em;margin:6px 0}
+@media(prefers-reduced-motion:no-preference){.total{transition:color .2s}.total.bump{animation:b .35s}@keyframes b{50%{transform:translateY(-2px)}}}
+</style>
+</head>
+<body>
+<header>
+<h1>報稅費用快速試算</h1>
+<p>勾選您需要的服務，即時算出 TripleWinWin 的參考價格（美元起價）。此為參考，正式報價以文件審閱後為準。</p>
+</header>
+
+<main class="wrap">
+<div id="form">
+<section class="grp">
+<h2>個人報稅主方案</h2>
+<p class="hint">皆含聯邦稅表 + 一州州稅。擇一。</p>
+<div class="opts" id="main"></div>
+</section>
+
+<section class="grp">
+<h2>其他個人服務</h2>
+<div class="opts" id="extra"></div>
+</section>
+
+<section class="grp">
+<h2>海外資產與跨境</h2>
+<div class="opts" id="g1"></div>
+</section>
+
+<section class="grp">
+<h2>收入與州稅</h2>
+<div class="opts" id="g2"></div>
+</section>
+
+<section class="grp">
+<h2>遺產、贈與與特殊稅表</h2>
+<div class="opts" id="g3"></div>
+</section>
+
+<section class="grp">
+<h2>公司報稅</h2>
+<p class="hint">S-Corp、C-Corp 或 Partnership，與個人報稅分開計費。</p>
+<div class="opts" id="g4"></div>
+</section>
+
+</div>
+
+<aside class="slip" aria-live="polite">
+<div class="lbl">預估費用（起價）</div>
+<div class="total num" id="total">US$0</div>
+<div class="sub" id="sub">尚未選擇服務</div>
+<ul class="lines" id="lines"></ul>
+<div class="acts">
+<button class="btn" id="copy" type="button">複製報價明細</button>
+<a class="btn ghost" href="https://cal.com/kevin-huang-cpa-h3glom" target="_blank" rel="noopener">預約諮詢</a>
+<button class="btn ghost" id="reset" type="button">清除</button>
+</div>
+<p class="note" id="copied" hidden>已複製，可貼到 Email 或 LINE。</p>
+<p class="note"><b>此試算僅供參考，並非正式報價。</b>所有金額為起價，最終費用依文件數量、州別、收入類型、海外資產、複雜度與急迫性而定。</p>
+</aside>
+</main>
+
+<div class="fine">
+<strong>注意事項</strong>
+<ul>
+<li><b>本試算結果僅為參考價格，不代表正式報價；正式費用以文件審閱後之報價為準。</b></li>
+<li>開始作業前須簽署委任書並支付預付款；電子申報或交付稅表前結清尾款。</li>
+<li>不含：記帳、IRS 信函回覆、查帳代表、法律意見、投資建議、薪資、銷售稅，以及未列出的申報項目。</li>
+<li>本試算為一般參考資訊，不構成個別稅務建議。</li>
+</ul>
+</div>
+
+<script>
+{
+const MAIN=[
+ {id:'ind',n:'美國個人報稅',p:500,d:'W-2/1099、單州、簡單投資、FBAR/FATCA 海外資產申報'},
+ {id:'nra',n:'非居民報稅',p:600,d:'非美國公民/綠卡、有美國來源收入'},
+ {id:'annual',n:'年度全包方案（優惠）',p:2500,d:'個人報稅 + 2 次稅務規劃'},
+ {id:'sfop',n:'補報稅（Streamlined）',p:4000,d:'過去未申報 FBAR/FATCA、非故意'}
+];
+const CNT=[
+ {g:'extra',k:'plan',n:'稅務規劃',p:1500,u:'次',d:'預估明年稅額或節稅規劃（個人或公司）'},
+ {g:'extra',k:'itin',n:'ITIN 申請（CAA）',p:350,u:'份',d:'IRS 授權認證代理，護照當面驗證'},
+ {g:'g1',k:'pfic',n:'台灣基金/ETF・PFIC（Form 8621）',p:400,u:'檔',d:'每檔基金'},
+ {g:'g1',k:'f3520',n:'海外贈與/信託（Form 3520）',p:350,u:'份',plus:1},
+ {g:'g1',k:'f5471',n:'持有外國公司（5471/8858/8865）',p:2000,u:'家',plus:1,d:'依實際情況報價'},
+ {g:'g1',k:'f5472',n:'外國股東/關係人交易（Form 5472）',p:1500,u:'家',plus:1,d:'例：以 LLC 持有美國房產'},
+ {g:'g2',k:'schc',n:'自雇/副業（Schedule C）',p:300,u:'份'},
+ {g:'g2',k:'rent',n:'出租房產（Schedule E）',p:300,u:'間',d:'第一間 $300，第二間起每間 $150'},
+ {g:'g2',k:'state',n:'個人加州（州）',p:300,u:'州',d:'每多一州'},
+ {g:'g3',k:'f709',n:'贈與稅（Form 709/709NA）',p:450,u:'份',plus:1},
+ {g:'g3',k:'f706',n:'遺產稅（Form 706/706NA）',p:1000,u:'份',plus:1},
+ {g:'g3',k:'f8804',n:'外國合夥人預扣（8804/8805）',p:100,u:'套'},
+ {g:'g4',k:'corp',n:'公司報稅',p:1500,u:'家',plus:1},
+ {g:'g4',k:'cstate',n:'公司加報州稅',p:300,u:'州',d:'每多一州'}
+];
+CNT.find(c=>c.k==='state').n='個人加報州稅';
+const $=s=>document.querySelector(s);
+const fmt=n=>'US$'+n.toLocaleString('en-US');
+let S={main:'ind'};
+try{Object.assign(S,JSON.parse(localStorage.getItem('tww-calc')||'{}'))}catch(e){}
+CNT.forEach(c=>{if(typeof S[c.k]!=='number')S[c.k]=0});
+if(!MAIN.some(o=>o.id===S.main))S.main='ind';delete S.cons;delete S.bk;delete S.nraY;
+
+const radio=(name,list,cur)=>list.map(o=>`<label class="opt"><input type="radio" name="${name}" value="${o.id}" ${o.id===cur?'checked':''}><span class="t"><b>${o.n}</b>${o.d?`<small>${o.d}</small>`:''}</span><span class="p num">${fmt(o.p)} 起</span></label>`).join('');
+$('#main').innerHTML=radio('main',MAIN,S.main);
+const stepper=k=>`<button type="button" data-d="-1" data-k="${k}" aria-label="減少">−</button><input inputmode="numeric" id="in-${k}" data-k="${k}" value="${S[k]}" aria-label="數量"><button type="button" data-d="1" data-k="${k}" aria-label="增加">+</button>`;
+['extra','g1','g2','g3','g4'].forEach(g=>{
+ $('#'+g).innerHTML=CNT.filter(c=>c.g===g).map(c=>`<div class="row" id="r-${c.k}"><div class="t">${c.n}<small>${fmt(c.p)}${c.plus?' 起':''} / ${c.u}${c.d?'・'+c.d:''}</small></div><div class="step">${stepper(c.k)}</div></div>`).join('');
+});
+
+function calc(){
+ const L=[];let sum=0;
+ const m=MAIN.find(o=>o.id===S.main);
+ if(m&&m.p){
+  L.push([m.n,m.id==='nra'?'每年':'含聯邦 + 一州',m.p]);
+ }
+ CNT.forEach(c=>{
+  const q=S[c.k];if(!q)return;
+  if(c.k==='rent'){L.push([c.n,`${q} 間（首間 $300，之後 $150）`,300+(q-1)*150]);return;}
+  if(c.k==='plan'&&S.main==='annual'){L.push([c.n+'（額外）',`${q} 次 × ${fmt(c.p)}`,c.p*q]);return;}
+  L.push([c.n,`${q} ${c.u} × ${fmt(c.p)}`,c.p*q]);
+ });
+ sum=L.reduce((a,l)=>a+l[2],0);
+  return {L,sum};
+}
+function render(){
+ const r=calc();
+ const t=$('#total');t.innerHTML=fmt(r.sum)+(r.sum?'<small>起</small>':'');
+ t.classList.remove('bump');void t.offsetWidth;t.classList.add('bump');
+ $('#sub').textContent=`共 ${r.L.length} 項服務・參考價格`;
+ $('#lines').innerHTML=r.L.length?r.L.map(l=>`<li class="${l[2]===null?'tbd':l[2]<0?'cr':''}"><span>${l[0]}<span class="q">${l[1]}</span></span><span class="num">${l[2]===null?'另議':(l[2]<0?'−'+fmt(-l[2]):fmt(l[2]))}</span></li>`).join(''):'<li class="empty" style="display:block">從左側勾選服務開始試算。</li>';
+ CNT.forEach(c=>{const el=$('#r-'+c.k);el.classList.toggle('on',S[c.k]>0);$('#in-'+c.k).value=S[c.k];});
+ try{localStorage.setItem('tww-calc',JSON.stringify(S))}catch(e){}
+ return r;
+}
+const setK=(k,v)=>{v=Math.max(0,Math.min(99,parseInt(v)||0));S[k]=v;render();};
+document.addEventListener('click',e=>{const b=e.target.closest('button[data-d]');if(b)setK(b.dataset.k,S[b.dataset.k]+ +b.dataset.d);});
+document.addEventListener('change',e=>{
+ const i=e.target;
+ if(i.name==='main')S.main=i.value;
+ else if(i.dataset.k){setK(i.dataset.k,i.value);return;}
+ render();
+});
+$('#reset').addEventListener('click',()=>{S={main:'ind'};CNT.forEach(c=>S[c.k]=0);
+ document.querySelector('input[name=main][value=ind]').checked=true;render();});
+$('#copy').addEventListener('click',async()=>{
+ const r=calc();
+ const txt=['TripleWinWin 報稅費用試算（起價，美元）',...r.L.map(l=>`・${l[0]}（${l[1]}）：${l[2]===null?'另議':(l[2]<0?'−':'')+fmt(Math.abs(l[2]))}`),`預估合計：${fmt(r.sum)} 起`,'※ 以上僅為參考價格，正式報價以文件審閱後為準。','預約諮詢：https://cal.com/kevin-huang-cpa-h3glom'].join('\n');
+ try{await navigator.clipboard.writeText(txt);$('#copied').hidden=false;setTimeout(()=>$('#copied').hidden=true,2500);}
+ catch(err){$('#copied').textContent='瀏覽器不允許自動複製，請手動選取明細。';$('#copied').hidden=false;}
+});
+render();
+}
+</script>
+</body>
+</html>
